@@ -362,10 +362,43 @@ kbd {
   justify-content: space-between;
   margin: 16px 0 8px;
 }
-.toolbar-actions,
-.pager { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; min-width: 0; }
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0 18px;
+}
+.toolbar-actions .pager { margin: 0; }
+.pager-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.pager-page {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.pager-page[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.pager-gap {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  color: var(--faint);
+  user-select: none;
+}
 .status { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pager { margin: 8px 0 18px; }
 
 .group { border-top: 1px solid var(--line); }
 .group-head {
@@ -859,6 +892,19 @@ button.style-mark {
 }
 @media (max-width: 720px) {
   .header-row { flex-direction: column; }
+  .toolbar-actions { width: 100%; }
+  .pager {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .pager-pages { flex: none; flex-wrap: nowrap; }
+  .pager > .btn,
+  .pager-page,
+  .pager-gap { flex: none; }
   .group-head { flex-direction: column; gap: 4px; }
   .group-meta { white-space: normal; }
   .film,
@@ -875,6 +921,19 @@ button.style-mark {
 }
 @container finder (max-width: 720px) {
   .header-row { flex-direction: column; }
+  .toolbar-actions { width: 100%; }
+  .pager {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .pager-pages { flex: none; flex-wrap: nowrap; }
+  .pager > .btn,
+  .pager-page,
+  .pager-gap { flex: none; }
   .group-head { flex-direction: column; gap: 4px; }
   .group-meta { white-space: normal; }
   .film,

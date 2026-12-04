@@ -25,6 +25,18 @@ for (const key of ["genres", "tags", "content_types"]) {
     catalogFacets[key] = Catalog.sortOptionEntries(catalogFacets[key], facetLabel);
   }
 }
+const composerNames = [];
+const seenComposers = new Set();
+for (const film of movies) {
+  const names = Array.isArray(film.composers) ? film.composers : [];
+  for (const name of names) {
+    const key = Catalog.fold(name);
+    if (!key || seenComposers.has(key)) continue;
+    seenComposers.add(key);
+    composerNames.push(name);
+  }
+}
+catalogFacets.composers = Catalog.sortOptionEntries(composerNames);
 
 const catalog = {
   version: Catalog.SCHEMA_VERSION,

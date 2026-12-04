@@ -117,8 +117,11 @@
     <div class="toolbar">
       <p class="status" id="status" aria-live="polite">Loading the catalog…</p>
       <div class="toolbar-actions">
-        <button type="button" class="btn" data-action="prev">Previous</button>
-        <button type="button" class="btn" data-action="next">Next</button>
+        <nav class="pager" aria-label="Pagination">
+          <button type="button" class="btn" data-action="prev">Previous</button>
+          <div class="pager-pages" id="pager-pages" role="group" aria-label="Pages"></div>
+          <button type="button" class="btn" data-action="next">Next</button>
+        </nav>
         <button type="button" class="btn" data-action="expand" data-group-only>Expand all</button>
         <button type="button" class="btn" data-action="collapse" data-group-only>Collapse all</button>
         <button type="button" class="btn" data-action="clear">Clear filters</button>
@@ -133,6 +136,7 @@
         <h2 id="discover-heading">Discover</h2>
         <button type="button" class="btn btn-primary" data-action="random">Random film</button>
       </div>
+      <nav class="pager" id="discover-pager" aria-label="Pagination" hidden></nav>
       <p class="section-note">Related films share people, a genre, or a decade.</p>
       <div id="discover-body"></div>
     </section>

@@ -584,7 +584,7 @@ for (const ref of ["css/styles.css", "js/catalog.js", "js/view.js", "js/app.js",
 }
 assert(!html.includes("data/facets.json"));
 assert(fs.readFileSync(path.join(root, "js/app.js"), "utf8").includes("data/facets.json"), "the page loads facets when present");
-const ids = ["summary", "stats", "theme", "q", "genre", "decade", "tag", "content-type", "director", "cast", "writer", "composer", "cinematographer", "producer", "bonus", "kind", "sort", "status", "facet-note", "results", "discover", "discover-body", "people-heading", "people-count", "people-q", "people-list", "genre-heading", "genre-count", "genre-list", "tag-heading", "tag-count", "tag-list", "availability"];
+const ids = ["summary", "stats", "theme", "q", "genre", "decade", "tag", "content-type", "director", "cast", "writer", "composer", "cinematographer", "producer", "bonus", "kind", "sort", "status", "facet-note", "results", "pager-pages", "discover", "discover-pager", "discover-body", "people-heading", "people-count", "people-q", "people-list", "genre-heading", "genre-count", "genre-list", "tag-heading", "tag-count", "tag-list", "availability"];
 const shell = FinderView.shellHtml();
 for (const id of ids) {
   assert(html.includes('id="' + id + '"'), "page missing " + id);
@@ -632,7 +632,16 @@ assert(demo.includes("data-award") && demo.includes("data-ceremony"), "embed dem
 assert(viewSource.includes("Most Oscar wins") && viewSource.includes("award-badge") && viewSource.includes("Awards"), "award ui");
 assert(viewSource.includes('fillSelect("decade", index.decades, (value) => Catalog.labelFor(index, value), { preserveOrder: true })'), "decade select stays chronological");
 assert(viewSource.includes("sortOptionEntries(index.awardCeremonies"), "ceremony options sort alphabetically");
-assert(viewSource.includes("sortOptionEntries((index.people"), "people selects sort by name");
+assert(viewSource.includes("sortOptionEntries(listed") && viewSource.includes('roleId === "composer"') && viewSource.includes("allPeople"), "composer menu lists every name, people selects sort by name");
+assert(viewSource.includes('data-action="page"') && viewSource.includes('aria-current="page"') && viewSource.includes("pageSpanLabel") && viewSource.includes("discover-pager"), "page buttons sit between previous and next");
+assert(Catalog.abbrevTitle("The Caddy") === "Caddy" && Catalog.abbrevTitle("Hellraiser") === "Hellraiser", "page labels drop a leading article and keep short titles");
+assert(Catalog.pageSpanLabel("The Caddy", "Hellraiser") === "Caddy…Hellraiser", "page label pairs the first and last title");
+assert(Catalog.abbrevTitle("The Shawshank Redemption") === "Shawshank", "long titles truncate to about ten characters");
+const earlyWindow = Catalog.pageWindow(0, 30);
+assert(earlyWindow[0] === 0 && earlyWindow[1] === 1 && earlyWindow.includes(null) && earlyWindow[earlyWindow.length - 1] === 29, "first page keeps its neighbor and the last page");
+const midWindow = Catalog.pageWindow(10, 40);
+assert(midWindow[0] === 0 && midWindow.includes(null) && midWindow.includes(9) && midWindow.includes(10) && midWindow.includes(11) && midWindow[midWindow.length - 1] === 39, "middle page shows neighbors and both ends");
+assert(Catalog.pageWindow(0, 1).length === 0, "a single page has no page buttons");
 assert(boot.includes("data-content-type") && boot.includes("data/film/"), "embed loads per-film details");
 const workflow = fs.readFileSync(path.join(root, ".github/workflows/pages.yml"), "utf8");
 for (const name of ["actions/configure-pages", "actions/upload-pages-artifact", "actions/deploy-pages", "scripts/validate-data.js", "scripts/validate-awards.js", "scripts/check-catalog.js", "scripts/build-catalog.js", "scripts/build-embed.js", "embed-demo.html", "workflow_dispatch", "needs: build"]) {

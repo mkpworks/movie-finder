@@ -92,6 +92,42 @@
     return list;
   }
 
+  // Page-button labels. Leading articles are dropped for the short label only.
+  function abbrevTitle(title) {
+    let text = String(title || "").replace(/\s+/g, " ").trim();
+    const stripped = text.replace(/^(?:the|a|an)\s+/i, "");
+    if (stripped) text = stripped;
+    if (text.length <= 10) return text;
+    const cut = text.slice(0, 10);
+    const space = cut.lastIndexOf(" ");
+    const shortened = space >= 8 ? cut.slice(0, space) : cut;
+    return shortened.replace(/[\s,;:.–—\-/'"’]+$/u, "") || shortened.trim();
+  }
+
+  function pageSpanLabel(firstTitle, lastTitle) {
+    const first = abbrevTitle(firstTitle);
+    const last = abbrevTitle(lastTitle);
+    if (!last || String(firstTitle || "") === String(lastTitle || "")) return first;
+    return first + "…" + last;
+  }
+
+  // First, last, current, and immediate neighbors. Null entries are ellipsis gaps.
+  function pageWindow(current, total) {
+    const count = Math.max(0, Number(total) || 0);
+    if (count < 2) return [];
+    const page = Math.max(0, Math.min(count - 1, Number(current) || 0));
+    const keep = new Set([0, count - 1, page]);
+    if (page - 1 >= 0) keep.add(page - 1);
+    if (page + 1 < count) keep.add(page + 1);
+    const sorted = [...keep].sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push(null);
+      out.push(sorted[i]);
+    }
+    return out;
+  }
+
   function fold(value) {
     return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
@@ -996,6 +1032,9 @@
     compareNames,
     compareOptionLabels,
     sortOptionEntries,
+    abbrevTitle,
+    pageSpanLabel,
+    pageWindow,
     fold,
     isSlug,
     isDecade,

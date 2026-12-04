@@ -73,7 +73,8 @@
     "lgbtq",
     "blaxploitation",
     "swashbuckler",
-    "psychological"
+    "psychological",
+    "psychedelic"
   ],
   "roles": [
     "director",
@@ -165,6 +166,7 @@
     "lgbtq": "LGBTQ",
     "blaxploitation": "Blaxploitation",
     "swashbuckler": "Swashbuckler",
+    "psychedelic": "Psychedelic & mind-bending",
     "full_movie": "Feature",
     "short_film": "Short",
     "behind-the-scenes": "Behind the scenes",
@@ -181,7 +183,8 @@
   "notes": {
     "tags": {
       "public-domain": "Public-domain status describes the film, not a promise that every copy is free of ads.",
-      "silent": "No synchronized dialogue, or intertitles only."
+      "silent": "No synchronized dialogue, or intertitles only.",
+      "psychedelic": "Psychedelic imagery or a mind-bending structure: altered perception, dream logic, and a reality that does not sit still."
     },
     "kinds": {
       "trailer": "A trailer or teaser.",

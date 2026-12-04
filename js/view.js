@@ -216,8 +216,11 @@
       "</div></section>",
       '<div class="toolbar"><p class="status" id="status" aria-live="polite">Loading the catalog…</p>',
       '<div class="toolbar-actions">',
+      '<nav class="pager" aria-label="Pagination">',
       '<button type="button" class="btn" data-action="prev">Previous</button>',
+      '<div class="pager-pages" id="pager-pages" role="group" aria-label="Pages"></div>',
       '<button type="button" class="btn" data-action="next">Next</button>',
+      "</nav>",
       '<button type="button" class="btn" data-action="expand" data-group-only>Expand all</button>',
       '<button type="button" class="btn" data-action="collapse" data-group-only>Collapse all</button>',
       '<button type="button" class="btn" data-action="clear">Clear filters</button>',
@@ -227,6 +230,7 @@
       '<div id="results" tabindex="-1"></div>',
       '<section class="discover" id="discover" aria-labelledby="discover-heading"><div class="discover-head"><h2 id="discover-heading">Discover</h2>',
       '<button type="button" class="btn btn-primary" data-action="random">Random film</button></div>',
+      '<nav class="pager" id="discover-pager" aria-label="Pagination" hidden></nav>',
       '<p class="section-note">Related films share people, a genre, or a decade.</p>',
       '<div id="discover-body"></div></section>',
       '<details class="fold"><summary>',
@@ -294,6 +298,7 @@
     let discoverStamp = "";
     let discoverPick = "";
     let discoverFilms = [];
+    let listedPages = [];
     const detailCache = new Map();
     const detailPending = new Set();
     const detailBase = opts.detailBase || "data/film/";
@@ -439,7 +444,11 @@
     function fillPeople(id, roleId) {
       const select = byId(id);
       if (!select) return;
-      const people = Catalog.sortOptionEntries((index.people && index.people[roleId]) || [], (person) => person.name);
+      // The composer menu lists every credited composer. Other roles keep the most-credited names.
+      const listed = roleId === "composer"
+        ? ((index.allPeople && index.allPeople[roleId]) || [])
+        : ((index.people && index.people[roleId]) || []);
+      const people = Catalog.sortOptionEntries(listed, (person) => person.name);
       const choices = ['<option value="All">All</option>'];
       for (const person of people) {
         choices.push('<option value="' + esc(person.name) + '">' + esc(person.name) + " · " + person.count + "</option>");
@@ -755,11 +764,49 @@
       return '<div class="empty"><p>' + esc(message) + '</p><button type="button" class="btn" data-action="clear">Clear filters</button></div>';
     }
 
-    function pager(pages) {
-      if (pages < 2) return "";
+    function unitTitle(item) {
+      if (!item) return "";
+      if (state.mode === "list") return item.title || "";
+      return item.label || item.title || "";
+    }
+
+    function pageEntries(rows, groups) {
+      const list = state.mode === "list" ? rows : groups;
+      const pages = Catalog.pageCount(list.length);
+      const entries = [];
+      for (let page = 0; page < pages; page++) {
+        const slice = list.slice(page * Catalog.PER_PAGE, page * Catalog.PER_PAGE + Catalog.PER_PAGE);
+        if (!slice.length) continue;
+        entries.push({
+          page: page,
+          first: unitTitle(slice[0]),
+          last: unitTitle(slice[slice.length - 1]),
+        });
+      }
+      return entries;
+    }
+
+    function pageButtonsHtml(entries) {
+      if (!entries || entries.length < 2) return "";
+      const byPage = new Map(entries.map((entry) => [entry.page, entry]));
+      return Catalog.pageWindow(state.page, entries.length).map((item) => {
+        if (item == null) return '<span class="pager-gap" aria-hidden="true">…</span>';
+        const entry = byPage.get(item);
+        if (!entry) return "";
+        const label = Catalog.pageSpanLabel(entry.first, entry.last);
+        const full = entry.first === entry.last ? entry.first : entry.first + " through " + entry.last;
+        const current = item === state.page ? ' aria-current="page"' : "";
+        return '<button type="button" class="btn pager-page" data-action="page" data-page="' + item + '"' + current + ' aria-label="' + esc("Page " + (item + 1) + ", " + full) + '">' + esc(label) + "</button>";
+      }).join("");
+    }
+
+    function pager(entries) {
+      if (!entries || entries.length < 2) return "";
       const prev = state.page === 0 ? " disabled" : "";
-      const next = state.page >= pages - 1 ? " disabled" : "";
-      return '<nav class="pager" aria-label="Pagination"><button type="button" class="btn" data-action="prev"' + prev + ">Previous</button><button type=\"button\" class=\"btn\" data-action=\"next\"" + next + ">Next</button></nav>";
+      const next = state.page >= entries.length - 1 ? " disabled" : "";
+      return '<nav class="pager" aria-label="Pagination"><button type="button" class="btn" data-action="prev"' + prev + ">Previous</button>" +
+        '<div class="pager-pages" role="group" aria-label="Pages">' + pageButtonsHtml(entries) + "</div>" +
+        '<button type="button" class="btn" data-action="next"' + next + ">Next</button></nav>";
     }
 
     function peopleDirectory() {
@@ -891,6 +938,7 @@
       }
       const totalUnits = state.mode === "list" ? rows.length : groups.length;
       const pages = Catalog.pageCount(totalUnits);
+      listedPages = pageEntries(rows, groups);
       if (state.page > pages - 1) state.page = pages - 1;
       if (state.page < 0) state.page = 0;
       const start = state.page * Catalog.PER_PAGE;
@@ -913,12 +961,12 @@
         results = emptyState("No films in the catalog yet.");
       } else if (state.mode === "list") {
         results = rows.length
-          ? pageRows.map((film) => filmArticle(film, { related: true })).join("") + pager(pages)
+          ? pageRows.map((film) => filmArticle(film, { related: true })).join("") + pager(listedPages)
           : emptyState("Nothing matches these filters.");
       } else if (!groups.length) {
         results = emptyState("Nothing matches these filters.");
       } else {
-        results = pageGroups.map(groupBlock).join("") + pager(pages);
+        results = pageGroups.map(groupBlock).join("") + pager(listedPages);
       }
       byId("results").innerHTML = appearsHtml(rows) + results;
       renderLists();
@@ -1009,6 +1057,25 @@
       root.querySelectorAll('[data-action="next"]').forEach((button) => {
         button.disabled = state.page >= pages - 1;
       });
+      const pageButtons = pageButtonsHtml(listedPages);
+      root.querySelectorAll(".pager-pages").forEach((host) => {
+        if (host.closest("#results")) return;
+        host.innerHTML = pageButtons;
+      });
+      const discoverPager = byId("discover-pager");
+      if (discoverPager) {
+        const showPages = listedPages.length > 1;
+        discoverPager.hidden = !showPages;
+        discoverPager.innerHTML = showPages
+          ? '<button type="button" class="btn" data-action="prev">Previous</button>' +
+            '<div class="pager-pages" role="group" aria-label="Pages">' + pageButtons + "</div>" +
+            '<button type="button" class="btn" data-action="next">Next</button>'
+          : "";
+        const discoverPrev = discoverPager.querySelector('[data-action="prev"]');
+        const discoverNext = discoverPager.querySelector('[data-action="next"]');
+        if (discoverPrev) discoverPrev.disabled = state.page === 0;
+        if (discoverNext) discoverNext.disabled = state.page >= pages - 1;
+      }
       const theme = themeTarget.getAttribute("data-theme") === "light" ? "light" : "dark";
       const themeButton = byId("theme");
       if (themeButton) {
@@ -1167,6 +1234,11 @@
         render(true);
       } else if (action === "next") {
         state.page += 1;
+        render(true);
+      } else if (action === "page") {
+        const page = Number(el.getAttribute("data-page"));
+        if (!Number.isInteger(page) || page < 0 || page === state.page) return;
+        state.page = page;
         render(true);
       } else if (action === "expand") {
         for (const group of currentGroups(currentRows())) state.open[groupDomId(group.key)] = true;

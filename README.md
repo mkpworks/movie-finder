@@ -26,7 +26,7 @@ node scripts/build-embed.js
 
 ## Add a film
 
-Append an object to `data/movies.json`. The file already holds the researched catalog of 3,299 films. `duration_seconds` is the running time; `runtime_minutes` is filled in by the build when a record only has seconds. `content_type` is `full_movie` or `short_film`. A cast `role` can be omitted.
+Append an object to `data/movies.json`. The file already holds the researched catalog of 3,387 films. `duration_seconds` is the running time; `runtime_minutes` is filled in by the build when a record only has seconds. `content_type` is `full_movie` or `short_film`. A cast `role` can be omitted.
 
 ```json
 {

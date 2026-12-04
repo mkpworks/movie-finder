@@ -21,10 +21,10 @@ if (errors.length) {
   throw new Error("seed data failed validation");
 }
 assert(Array.isArray(movies), "movies array");
-assert(movies.length === 3299, "film count");
-assert(movies.filter((film) => film.where_to_watch.length > 0).length === 2931, "where to watch count");
-assert(movies.filter((film) => film.related_videos.length > 0).length === 177, "bonus film count");
-assert(movies.reduce((sum, film) => sum + film.related_videos.length, 0) === 321, "bonus video count");
+assert(movies.length === 3387, "film count");
+assert(movies.filter((film) => film.where_to_watch.length > 0).length === 3018, "where to watch count");
+assert(movies.filter((film) => film.related_videos.length > 0).length === 265, "bonus film count");
+assert(movies.reduce((sum, film) => sum + film.related_videos.length, 0) === 409, "bonus video count");
 for (const name of ["biography", "sport", "experimental", "foreign-language"]) {
   assert(facets.genres.includes(name) || facets.tags.includes(name), "facet includes " + name);
 }
@@ -61,8 +61,8 @@ const listIndex = Catalog.buildIndex(movies.map(Catalog.listRecord), facets);
 assert(listIndex.movies.every((film) => !Object.prototype.hasOwnProperty.call(film, "awards")), "built list omits awards");
 assert(listIndex.movies.filter((film) => Catalog.matches(film, { query: "palme d'or" }, listIndex)).length > 0, "palme d'or search");
 assert(listIndex.movies.some((film) => film.id === "tt0097239" && Catalog.matches(film, { query: "best actress" }, listIndex)), "best actress search");
-assert(fullIndex.withBonus === 177);
-assert(fullIndex.latestChecked === "2026-11-26");
+assert(fullIndex.withBonus === 265);
+assert(fullIndex.latestChecked === "2026-12-04");
 assert(Catalog.minutesOf(butch) === Math.round(butch.duration_seconds / 60) || Catalog.minutesOf(butch) > 0);
 
 const tagSamples = ["silent", "horror", "noir", "public-domain", "black-and-white", "animated", "cult"];
@@ -663,7 +663,7 @@ assert(JSON.stringify(catalogFile.facets.decades) === JSON.stringify(facets.deca
 assert(JSON.stringify(catalogFile.facets.kinds) === JSON.stringify(facets.kinds), "built kinds stay in bonus order");
 assert(JSON.stringify(catalogFile.facets.award_flags) === JSON.stringify(facets.award_flags), "built award flags stay logical");
 assert(JSON.stringify(catalogFile.facets.award_ceremonies) === JSON.stringify(facets.award_ceremonies), "built ceremony order stays for film cards");
-assert(catalogFile.latest_checked === "2026-11-26", "catalog latest check");
+assert(catalogFile.latest_checked === "2026-12-04", "catalog latest check");
 const slimButch = catalogFile.movies.find((film) => film.id === "tt0064115");
 assert(slimButch && !slimButch.where_to_watch && !slimButch.awards && slimButch.related_videos.length >= 1, "slim row keeps the bonus video and drops watch urls and award entries");
 assert(catalogFile.movies.every((film) => !Object.prototype.hasOwnProperty.call(film, "awards")), "catalog list omits award entries");
